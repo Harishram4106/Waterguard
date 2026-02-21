@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#060d1a">
+    <meta name="description" content="WaterGuard IoT — Real-time pipeline monitoring and simulation dashboard">
+    <title>WaterGuard IoT — Pipeline Monitoring</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+</head>
+
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="container">
+                <div class="header__content">
+                    <div class="header__brand">
+                        <span class="brand-mark">
+                            <svg width="28" height="28" viewBox="0 0 28 28" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path d="M14 3C14 3 5 12.5 5 18a9 9 0 0018 0c0-5.5-9-15-9-15z" fill="url(#wg)"
+                                    opacity="0.9" />
+                                <path d="M14 3C14 3 5 12.5 5 18a9 9 0 0018 0c0-5.5-9-15-9-15z" fill="none"
+                                    stroke="rgba(34,211,238,0.5)" stroke-width="1" />
+                                <defs>
+                                    <linearGradient id="wg" x1="5" y1="3" x2="23" y2="27"
+                                        gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#22d3ee" />
+                                        <stop offset="1" stop-color="#818cf8" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </span>
+                        <h1 class="header__title">WaterGuard IoT</h1>
+                        <span class="header__subtitle">Pipeline Monitoring &amp; Simulation</span>
+                    </div>
+                    <div class="header__status">
+                        <div class="status-indicator">
+                            <div class="status-dot status-dot--active"></div>
+                            <span>System Online</span>
+                        </div>
+                        <div class="realtime-status">
+                            <div class="loading-dot" id="loadingDot" title="Fetching data..."></div>
+                            <span class="last-updated" id="lastUpdated">Last updated: —</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav">
+            <div class="container">
+                <div class="nav__tabs">
+                    <button class="nav__tab nav__tab--active" data-tab="dashboard">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="9" />
+                            <rect x="14" y="3" width="7" height="5" />
+                            <rect x="14" y="12" width="7" height="9" />
+                            <rect x="3" y="16" width="7" height="5" />
+                        </svg>
+                        Dashboard
+                    </button>
+                    <button class="nav__tab" data-tab="sensors">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3" />
+                            <path
+                                d="M6.3 6.3a8.5 8.5 0 000 11.4M17.7 6.3a8.5 8.5 0 010 11.4M2.1 2.1a15 15 0 000 19.8M21.9 2.1a15 15 0 010 19.8" />
+                        </svg>
+                        Sensors
+                    </button>
+                    <button class="nav__tab" data-tab="analytics">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                        </svg>
+                        Analytics
+                    </button>
+                    <button class="nav__tab" data-tab="valves">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3" />
+                            <path
+                                d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                        </svg>
+                        Valve Control
+                    </button>
+                    <button class="nav__tab" data-tab="alerts">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" />
+                        </svg>
+                        Alerts
+                    </button>
+                    <button class="nav__tab" data-tab="reports">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                            <line x1="16" y1="13" x2="8" y2="13" />
+                            <line x1="16" y1="17" x2="8" y2="17" />
+                            <polyline points="10 9 9 9 8 9" />
+                        </svg>
+                        Reports
+                    </button>
+                    <button class="nav__tab" data-tab="settings">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3" />
+                            <path
+                                d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
+                        </svg>
+                        Settings
+                    </button>
+                </div>
+
+                <!-- Cloud Sync Status Badge -->
+                <div id="cloudSyncBadge" class="cloud-sync-badge cloud-sync-badge--disabled"
+                    title="Supabase cloud sync status">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="16 16 12 12 8 16" />
+                        <line x1="12" y1="12" x2="12" y2="21" />
+                        <path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3" />
+                    </svg>
+                    <span id="cloudSyncLabel">Cloud</span>
+                    <span class="cloud-sync-dot" id="cloudSyncDot"></span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main -->
+        <main class="main">
+            <!-- Error Banner -->
+            <div class="error-banner" id="errorBanner" style="display:none">
+                <span id="errorMsg">Connection failed — retrying.</span>
+                <div class="error-banner__actions">
+                    <button class="btn btn--sm btn--outline" id="retryBtn">Retry Now</button>
+                    <button class="error-banner__dismiss" id="dismissError">✕</button>
+                </div>
+            </div>
+
+            <div class="container">
+
+                <!-- ══════════════════════════════════════════════════
+                 DASHBOARD TAB
+            ══════════════════════════════════════════════════ -->
+                <div class="tab-content tab-content--active" id="dashboard">
+
+                    <!-- Overview Cards -->
+                    <div class="overview-grid">
+                        <div class="overview-card">
+                            <div class="overview-card__icon">🔧</div>
+                            <div class="overview-card__content">
+                                <div class="overview-card__value" id="totalPipelines">12</div>
+                                <div class="overview-card__label">Total Pipelines</div>
+                            </div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="overview-card__icon">📡</div>
+                            <div class="overview-card__content">
+                                <div class="overview-card__value" id="activeSensors">6</div>
+                                <div class="overview-card__label">Active Sensors</div>
+                            </div>
+                        </div>
+                        <div class="overview-card overview-card--warning">
+                            <div class="overview-card__icon">⚠️</div>
+                            <div class="overview-card__content">
+                                <div class="overview-card__value" id="currentLeaks">1</div>
+                                <div class="overview-card__label">Active Leaks</div>
+                            </div>
+                        </div>
+                        <div class="overview-card overview-card--success">
+                            <div class="overview-card__icon">💧</div>
+                            <div class="overview-card__content">
+                                <div class="overview-card__value" id="waterSaved">2,850</div>
+                                <div class="overview-card__label">Gallons Saved Today</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Zone Status Row -->
+                    <div class="zone-status-row">
+                        <span class="zone-badge zone-badge--normal" id="zoneAStatus">Zone A · Normal</span>
+                        <span class="zone-badge zone-badge--critical" id="zoneBStatus">Zone B · Critical</span>
+                        <span class="zone-badge zone-badge--normal" id="zoneCStatus">Zone C · Normal</span>
+                    </div>
+
+                    <!-- Dashboard Grid -->
+                    <div class="dashboard-grid">
+                        <!-- Pipeline Network Map -->
+                        <div class="dashboard-panel">
+                            <div class="panel-header">
+                                <h3>Live Pipeline Network
+                                    <span id="pipelineSensorCount"
+                                        style="font-size:0.7rem;font-weight:500;color:var(--color-text-secondary);margin-left:8px"></span>
+                                </h3>
+                                <div class="panel-actions">
+                                    <span style="font-size:0.75rem;color:var(--color-text-secondary)">Hover node to
+                                        remove</span>
+                                    <button class="btn btn--primary btn--sm" onclick="system.openAddSensorModal()"
+                                        title="Add a new sensor to the pipeline">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2.8" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <line x1="12" y1="5" x2="12" y2="19" />
+                                            <line x1="5" y1="12" x2="19" y2="12" />
+                                        </svg>
+                                        Add Sensor
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="map-container">
+                                <div class="map-placeholder">
+                                    <div class="pipeline-network">
+                                        <!-- ── Animated SVG pipe connections ── -->
+                                        <svg class="pipeline-connections" id="pipelineSvg">
+                                            <!-- Sector A: P001 → P002 -->
+                                            <line class="pipe-segment pipe-segment--flowing" data-zone="A" x1="25%"
+                                                y1="20%" x2="60%" y2="15%" />
+                                            <!-- Sector A→B: P002 → P003 -->
+                                            <line class="pipe-segment pipe-segment--warning" data-zone="B" x1="60%"
+                                                y1="15%" x2="40%" y2="45%" />
+                                            <!-- Sector B: P003 → P004 -->
+                                            <line class="pipe-segment pipe-segment--critical" data-zone="B" x1="40%"
+                                                y1="45%" x2="20%" y2="70%" />
+                                            <!-- Sector A→C: P002 → P005 -->
+                                            <line class="pipe-segment pipe-segment--flowing" data-zone="A" x1="60%"
+                                                y1="15%" x2="80%" y2="25%" />
+                                            <!-- Sector C: P005 → P006 -->
+                                            <line class="pipe-segment pipe-segment--flowing" data-zone="C" x1="80%"
+                                                y1="25%" x2="75%" y2="60%" />
+                                            <!-- Dynamic sensor connections injected here -->
+                                            <g id="dynamicPipeLines"></g>
+                                        </svg>
+
+                                        <!-- ── Sensor Nodes ── -->
+                                        <div class="pipeline-node pipeline-node--normal" data-sensor="P001"
+                                            data-zone="A" style="top:20%;left:25%">
+                                            <div class="node-label">P001</div>
+                                            <div class="node-pressure">45 PSI</div>
+                                        </div>
+                                        <div class="pipeline-node pipeline-node--normal" data-sensor="P002"
+                                            data-zone="A" style="top:15%;left:60%">
+                                            <div class="node-label">P002</div>
+                                            <div class="node-pressure">45 PSI</div>
+                                        </div>
+                                        <div class="pipeline-node pipeline-node--warning" data-sensor="P003"
+                                            data-zone="B" style="top:45%;left:40%">
+                                            <div class="node-label">P003</div>
+                                            <div class="node-pressure">39 PSI</div>
+                                        </div>
+                                        <div class="pipeline-node pipeline-node--critical" data-sensor="P004"
+                                            data-zone="B" style="top:70%;left:20%">
+                                            <div class="node-label">P004</div>
+                                            <div class="node-pressure">22 PSI</div>
+                                        </div>
+                                        <div class="pipeline-node pipeline-node--normal" data-sensor="P005"
+                                            data-zone="C" style="top:25%;left:80%">
+                                            <div class="node-label">P005</div>
+                                            <div class="node-pressure">46 PSI</div>
+                                        </div>
+                                        <div class="pipeline-node pipeline-node--normal" data-sensor="P006"
+                                            data-zone="C" style="top:60%;left:75%">
+                                            <div class="node-label">P006</div>
+                                            <div class="node-pressure">46 PSI</div>
+                                        </div>
+
+                                        <!-- Sector Labels -->
+                                        <div class="sector-label" style="top:5%;left:38%">Sector A</div>
+                                        <div class="sector-label" style="top:55%;left:25%">Sector B</div>
+                                        <div class="sector-label" style="top:10%;left:78%">Sector C</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right column: Health + Alerts -->
+                        <div style="display:flex;flex-direction:column;gap:1.5rem">
+                            <!-- System Health Score -->
+                            <div class="dashboard-panel health-panel">
+                                <div class="panel-header">
+                                    <h3>System Health</h3>
+                                </div>
+                                <div class="health-ring-container">
+                                    <svg class="health-ring" viewBox="0 0 120 120">
+                                        <circle cx="60" cy="60" r="54" fill="none" stroke="var(--color-secondary)"
+                                            stroke-width="10" />
+                                        <circle cx="60" cy="60" r="54" fill="none" stroke="var(--color-success)"
+                                            stroke-width="10" stroke-dasharray="339.3" stroke-dashoffset="61"
+                                            stroke-linecap="round" transform="rotate(-90 60 60)" id="healthRingFill"
+                                            style="transition:stroke-dashoffset 0.8s ease, stroke 0.8s ease" />
+                                    </svg>
+                                    <div class="health-ring-value">
+                                        <div id="healthScore" style="font-size:1.4rem;font-weight:700">82%</div>
+                                        <div style="font-size:0.7rem;color:var(--color-text-secondary)">Health</div>
+                                    </div>
+                                </div>
+                                <div style="display:flex;justify-content:space-around;padding:0.5rem 1rem 1rem">
+                                    <div class="text-center">
+                                        <div style="font-size:1.2rem;font-weight:700" id="systemUptime">99.7%</div>
+                                        <div style="font-size:0.7rem;color:var(--color-text-secondary)">Uptime</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div style="font-size:1.2rem;font-weight:700" id="lastMaintenance">5d ago</div>
+                                        <div style="font-size:0.7rem;color:var(--color-text-secondary)">Maintenance
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Live Alerts -->
+                            <div class="dashboard-panel">
+                                <div class="panel-header">
+                                    <h3>Live Alerts</h3>
+                                    <span class="alert-count">2 Active</span>
+                                </div>
+                                <div class="alerts-container" id="liveAlerts"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══════════════════════════════════════════════════
+                 SENSORS TAB
+            ══════════════════════════════════════════════════ -->
+                <div class="tab-content" id="sensors">
+                    <div class="section-header">
+                        <h2>Sensor Monitoring</h2>
+                        <div class="section-actions">
+                            <button class="btn btn--outline" id="exportCsvBtn">⬇ Export CSV</button>
+                            <button class="btn btn--primary" id="addSensorBtn">✚ Add Sensor</button>
+                        </div>
+                    </div>
+                    <div class="sensors-grid" id="sensorsGrid"></div>
+                    <div class="charts-section">
+                        <div class="chart-container" style="position:relative;height:280px">
+                            <h4 style="margin:0 0 0.5rem">Pressure by Sensor (PSI)</h4>
+                            <canvas id="pressureChart"></canvas>
+                        </div>
+                        <div class="chart-container" style="position:relative;height:280px">
+                            <h4 style="margin:0 0 0.5rem">Flow Rate by Sensor (GPM)</h4>
+                            <canvas id="flowChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══════════════════════════════════════════════════
+                 ANALYTICS TAB
+            ══════════════════════════════════════════════════ -->
+                <div class="tab-content" id="analytics">
+                    <div class="section-header">
+                        <h2>Leak Detection Analytics</h2>
+                    </div>
+                    <div class="analytics-grid-full">
+                        <!-- Sector Pressure Trend (spans full width) -->
+                        <div class="analytics-card analytics-card--wide">
+                            <h3>Pressure Trend by Sector (PSI)</h3>
+                            <div style="position:relative;height:260px">
+                                <canvas id="pressureDiffChart"></canvas>
+                            </div>
+                        </div>
+                        <!-- Flow Rate horizontal bar chart -->
+                        <div class="analytics-card">
+                            <h3>Live Flow Rate by Sensor (GPM)</h3>
+                            <div style="position:relative;height:220px">
+                                <canvas id="flowRateChart"></canvas>
+                            </div>
+                        </div>
+                        <!-- Leak Events -->
+                        <div class="analytics-card">
+                            <h3>Leak Detection Events</h3>
+                            <div class="leak-events" id="leakEvents"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══════════════════════════════════════════════════
+                 VALVES TAB
+            ══════════════════════════════════════════════════ -->
+                <div class="tab-content" id="valves">
+                    <div class="section-header">
+                        <h2>Valve Control System</h2>
+                        <div class="emergency-controls">
+                            <button class="btn btn--secondary" id="emergencyShutoff">🚨 Emergency Shutoff</button>
+                            <button class="btn btn--outline" id="systemReset">↺ System Reset</button>
+                        </div>
+                    </div>
+                    <div class="valve-info-banner">
+                        ℹ️ Closing a main valve will cause downstream sensor pressure and flow to drop within the next
+                        30-second simulation cycle.
+                    </div>
+                    <div class="valves-grid" id="valvesGrid"></div>
+                </div>
+
+                <!-- ══════════════════════════════════════════════════
+                 ALERTS TAB
+            ══════════════════════════════════════════════════ -->
+                <div class="tab-content" id="alerts">
+                    <div class="section-header">
+                        <h2>Alert Management</h2>
+                        <div class="alert-filters">
+                            <button class="filter-btn filter-btn--active" data-filter="all">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <circle cx="12" cy="12" r="10" />
+                                </svg>
+                                All
+                            </button>
+                            <button class="filter-btn filter-btn--critical" data-filter="critical">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <path
+                                        d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                                    <line x1="12" y1="9" x2="12" y2="13" />
+                                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                                </svg>
+                                Critical
+                            </button>
+                            <button class="filter-btn filter-btn--warning" data-filter="warning">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <line x1="12" y1="8" x2="12" y2="12" />
+                                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                                </svg>
+                                Warning
+                            </button>
+                            <button class="filter-btn filter-btn--info" data-filter="info">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <line x1="12" y1="16" x2="12" y2="12" />
+                                    <line x1="12" y1="8" x2="12.01" y2="8" />
+                                </svg>
+                                Info
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Alert Summary Stats -->
+                    <div class="alert-summary-bar">
+                        <div class="alert-stat alert-stat--active">
+                            <span class="alert-stat__dot"></span>
+                            <span id="summaryActive" class="alert-stat__val">0</span>
+                            <span class="alert-stat__label">Active</span>
+                        </div>
+                        <div class="alert-stat alert-stat--critical">
+                            <span class="alert-stat__dot"></span>
+                            <span id="summaryCritical" class="alert-stat__val">0</span>
+                            <span class="alert-stat__label">Critical</span>
+                        </div>
+                        <div class="alert-stat alert-stat--warning">
+                            <span class="alert-stat__dot"></span>
+                            <span id="summaryWarning" class="alert-stat__val">0</span>
+                            <span class="alert-stat__label">Warning</span>
+                        </div>
+                        <div class="alert-stat alert-stat--info">
+                            <span class="alert-stat__dot"></span>
+                            <span id="summaryInfo" class="alert-stat__val">0</span>
+                            <span class="alert-stat__label">Info</span>
+                        </div>
+                        <div class="alert-stat alert-stat--acked">
+                            <span class="alert-stat__dot"></span>
+                            <span id="summaryAcked" class="alert-stat__val">0</span>
+                            <span class="alert-stat__label">Acknowledged</span>
+                        </div>
+                    </div>
+
+                    <div class="alerts-list" id="alertsList"></div>
+                </div>
+
+                <!-- ══════════════════════════════════════════════════
+                 REPORTS TAB
+            ══════════════════════════════════════════════════ -->
+                <div class="tab-content" id="reports">
+                    <div class="section-header">
+                        <h2>System Reports</h2>
+                        <div class="report-controls">
+                            <select class="report-period-select" id="reportPeriod">
+                                <option value="24h">Last 24 Hours</option>
+                                <option value="7d">Last Week</option>
+                                <option value="30d">Last Month</option>
+                            </select>
+                            <button class="btn btn--primary" id="generateReportBtn">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                                    <polyline points="14 2 14 8 20 8" />
+                                    <line x1="16" y1="13" x2="8" y2="13" />
+                                    <line x1="16" y1="17" x2="8" y2="17" />
+                                </svg>
+                                Generate PDF
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- KPI Metric Cards -->
+                    <div class="reports-grid">
+
+                        <div class="report-card report-card--primary">
+                            <div class="report-card__icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" />
+                                    <path d="M12 6v6l4 2" />
+                                </svg>
+                            </div>
+                            <div class="report-card__label">Water Loss Prevention</div>
+                            <div class="metric-large" id="reportWaterSaved">2,850 gallons</div>
+                            <div class="metric-subtitle">Saved today via early detection</div>
+                            <div class="report-card__bar">
+                                <div class="report-card__bar-fill" style="width:78%"></div>
+                            </div>
+                        </div>
+
+                        <div class="report-card report-card--success">
+                            <div class="report-card__icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                                </svg>
+                            </div>
+                            <div class="report-card__label">System Performance</div>
+                            <div class="metric-large" id="reportUptime">99.7%</div>
+                            <div class="metric-subtitle">Uptime this period</div>
+                            <div class="report-card__bar">
+                                <div class="report-card__bar-fill report-card__bar-fill--success" style="width:99.7%">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="report-card report-card--indigo">
+                            <div class="report-card__icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="12" y1="1" x2="12" y2="23" />
+                                    <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+                                </svg>
+                            </div>
+                            <div class="report-card__label">Cost Savings</div>
+                            <div class="metric-large" id="reportCostSavings">$4,275</div>
+                            <div class="metric-subtitle">Estimated savings this period</div>
+                            <div class="report-card__bar">
+                                <div class="report-card__bar-fill report-card__bar-fill--indigo" style="width:64%">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="report-card report-card--health">
+                            <div class="report-card__icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+                                    <polyline points="22 4 12 14.01 9 11.01" />
+                                </svg>
+                            </div>
+                            <div class="report-card__label">System Health</div>
+                            <div class="metric-large" id="reportHealthScore">82%</div>
+                            <div class="metric-subtitle">Overall health score</div>
+                            <div class="report-card__bar">
+                                <div class="report-card__bar-fill report-card__bar-fill--health" id="healthScoreBar"
+                                    style="width:82%"></div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Report Details & Export Row -->
+                    <div class="report-details-row">
+                        <div class="report-card report-card--full">
+                            <div class="report-card__section-title">Report Summary</div>
+                            <div class="report-info">
+                                <div class="report-info__item">
+                                    <span class="report-info__label">Total Sensors Monitored</span>
+                                    <span class="report-info__value" id="rptSensorCount">—</span>
+                                </div>
+                                <div class="report-info__item">
+                                    <span class="report-info__label">Alerts Triggered</span>
+                                    <span class="report-info__value" id="rptAlertCount">—</span>
+                                </div>
+                                <div class="report-info__item">
+                                    <span class="report-info__label">Valves Operated</span>
+                                    <span class="report-info__value" id="rptValveCount">—</span>
+                                </div>
+                                <div class="report-info__item">
+                                    <span class="report-info__label">Last Maintenance</span>
+                                    <span class="report-info__value" id="rptLastMaintenance">—</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="report-card report-card--export">
+                            <div class="report-card__section-title">Data Export</div>
+                            <p class="report-export__desc">Download raw sensor readings and alert history as a
+                                structured CSV file.</p>
+                            <button class="btn btn--outline" id="exportCsvBtn"
+                                style="width:100%;justify-content:center;margin-bottom:var(--space-10)">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                                    <polyline points="7 10 12 15 17 10" />
+                                    <line x1="12" y1="15" x2="12" y2="3" />
+                                </svg>
+                                Export CSV
+                            </button>
+                            <p class="report-export__note">PDF generation includes all charts, sensor table, and alert
+                                log.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══════════════════════════════════════════════════
+                 SETTINGS TAB
+            ══════════════════════════════════════════════════ -->
+                <div class="tab-content" id="settings">
+                    <div class="section-header">
+                        <h2>System Settings</h2>
+                    </div>
+                    <div class="settings-grid">
+                        <div class="settings-section">
+                            <h3>Pressure Thresholds</h3>
+                            <div class="form-group">
+                                <label class="form-label">Normal Range (PSI)</label>
+                                <div class="range-inputs">
+                                    <input type="number" id="pressureMin" class="form-control" value="40"
+                                        placeholder="Min">
+                                    <span>to</span>
+                                    <input type="number" id="pressureMax" class="form-control" value="50"
+                                        placeholder="Max">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Warning Threshold (PSI)</label>
+                                <input type="number" id="leakThreshold" class="form-control" value="35"
+                                    style="max-width:120px">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Critical Threshold (PSI)</label>
+                                <input type="number" id="criticalThreshold" class="form-control" value="25"
+                                    style="max-width:120px">
+                            </div>
+                        </div>
+                        <div class="settings-section">
+                            <h3>Flow Rate Thresholds</h3>
+                            <div class="form-group">
+                                <label class="form-label">Normal Range (GPM)</label>
+                                <div class="range-inputs">
+                                    <input type="number" id="flowMin" class="form-control" value="100"
+                                        placeholder="Min">
+                                    <span>to</span>
+                                    <input type="number" id="flowMax" class="form-control" value="150"
+                                        placeholder="Max">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="settings-section">
+                            <h3>Notifications</h3>
+                            <div class="form-group"><label class="form-label"><input type="checkbox" id="emailNotif"
+                                        checked> Email Notifications</label></div>
+                            <div class="form-group"><label class="form-label"><input type="checkbox" id="smsAlerts"
+                                        checked> SMS Alerts</label></div>
+                            <div class="form-group"><label class="form-label"><input type="checkbox" id="pushNotif">
+                                    Push Notifications</label></div>
+                        </div>
+                    </div>
+                    <div class="settings-actions">
+                        <button class="btn btn--primary">Save Settings</button>
+                        <button class="btn btn--outline">Reset to Defaults</button>
+                    </div>
+                </div>
+
+            </div><!-- /container -->
+        </main>
+
+        <!-- ══════════════════════════════════════════════════════════
+         SENSOR DETAIL MODAL
+    ══════════════════════════════════════════════════════════ -->
+        <div class="modal" id="sensorModal" style="display:none">
+            <div class="modal__overlay" id="modalOverlay"></div>
+            <div class="modal__box">
+                <div class="modal__header">
+                    <div style="display:flex;align-items:center;gap:0.75rem">
+                        <span class="modal__title" id="modalSensorId">P001</span>
+                        <span class="status status--normal" id="modalStatus">normal</span>
+                        <span style="font-size:0.8rem;color:var(--color-text-secondary)" id="modalZone">Zone A</span>
+                    </div>
+                    <button class="modal__close" id="modalClose">✕</button>
+                </div>
+                <div class="modal__body">
+                    <!-- Live readings row -->
+                    <div class="modal-readings">
+                        <div class="modal-reading">
+                            <div id="modalPressure" class="modal-reading__value">— PSI</div>
+                            <div class="modal-reading__label">Pressure</div>
+                        </div>
+                        <div class="modal-reading">
+                            <div id="modalFlow" class="modal-reading__value">— GPM</div>
+                            <div class="modal-reading__label">Flow Rate</div>
+                        </div>
+                        <div class="modal-reading">
+                            <div id="modalTemp" class="modal-reading__value">— °C</div>
+                            <div class="modal-reading__label">Temperature</div>
+                        </div>
+                    </div>
+                    <!-- Status row -->
+                    <div class="modal-status-row">
+                        <div><span style="color:var(--color-text-secondary)">Battery: </span><strong
+                                id="modalBattery">—</strong></div>
+                        <div><span style="color:var(--color-text-secondary)">Health: </span><span class="health-badge"
+                                id="modalHealth">—</span></div>
+                        <div><span style="color:var(--color-text-secondary)">Leak: </span><span
+                                id="modalLeaking">—</span></div>
+                    </div>
+                    <!-- Battery bar -->
+                    <div class="battery-bar" style="margin-bottom:1rem">
+                        <div class="battery-bar__fill" id="modalBatteryFill" style="width:80%"></div>
+                    </div>
+                    <!-- Mini chart -->
+                    <h4 style="margin:0 0 0.5rem;color:var(--color-text-secondary);font-size:0.85rem">PRESSURE HISTORY
+                        (last 12 readings)</h4>
+                    <div style="position:relative;height:180px">
+                        <canvas id="sensorModalChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════
+             ADD SENSOR MODAL
+        ══════════════════════════════════════════════════ -->
+        <div class="modal" id="addSensorModal" style="display:none">
+            <div class="modal__overlay" id="addSensorOverlay"></div>
+            <div class="modal__box" style="max-width:480px">
+                <div class="modal__header">
+                    <span class="modal__title">✚ Add New Sensor</span>
+                    <button class="modal__close" id="addSensorClose">✕</button>
+                </div>
+                <div class="modal__body">
+                    <div id="addSensorError"
+                        style="display:none;margin-bottom:1rem;padding:0.6rem 1rem;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);border-radius:8px;font-size:0.82rem;color:#fca5a5">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="asSensorId">Sensor ID <span style="color:var(--color-error)">*</span></label>
+                        <input type="text" id="asSensorId" placeholder="e.g. P007" maxlength="10" autocomplete="off">
+                        <small
+                            style="font-size:0.7rem;color:var(--color-text-secondary);margin-top:4px;display:block">Letters
+                            &amp; numbers only, max 10 chars. Will be uppercased.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="asLocation">Location / Description <span
+                                style="color:var(--color-error)">*</span></label>
+                        <input type="text" id="asLocation" placeholder="e.g. Sector D-1 Intake" maxlength="60"
+                            autocomplete="off">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="asZone">Zone <span style="color:var(--color-error)">*</span></label>
+                        <select id="asZone">
+                            <option value="A">Zone A</option>
+                            <option value="B">Zone B</option>
+                            <option value="C">Zone C</option>
+                        </select>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+                        <div class="form-group" style="margin-bottom:0">
+                            <label for="asPressure">Pressure (PSI)</label>
+                            <input type="number" id="asPressure" placeholder="45" min="0" max="200" step="0.1">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0">
+                            <label for="asFlow">Flow (GPM)</label>
+                            <input type="number" id="asFlow" placeholder="110" min="0" max="500" step="0.1">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0">
+                            <label for="asTemp">Temp (°C)</label>
+                            <input type="number" id="asTemp" placeholder="22" min="-10" max="100" step="0.1">
+                        </div>
+                    </div>
+
+                    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:1.5rem">
+                        <button class="btn btn--outline" id="addSensorCancel">Cancel</button>
+                        <button class="btn btn--primary" id="addSensorSubmit">✚ Add Sensor</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tooltip" id="tooltip">
+            <div class="tooltip__content"></div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="container">
+                <div class="app-footer__inner">
+                    <span class="app-footer__brand">WaterGuard IoT</span>
+                    <span class="app-footer__sep">·</span>
+                    <span class="app-footer__text">Pipeline Monitoring Dashboard</span>
+                    <span class="app-footer__spacer"></span>
+                    <span class="app-footer__text">v2.0 &nbsp;|&nbsp; Node.js + SQLite</span>
+                </div>
+            </div>
+        </footer>
+
+        <script src="app.js"></script>
+</body>
+
+</html>
